@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "OmniAgent Dashboard"
+version = "1.0.0"
+id = "artifacts/omniagent"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18968
+
+[services.development]
+run = "pnpm --filter @workspace/omniagent run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/omniagent", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/omniagent/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18968"
+BASE_PATH = "/"
