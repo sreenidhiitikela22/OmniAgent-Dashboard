@@ -1,9 +1,11 @@
 import { useState, useCallback } from 'react';
+import { generateMockFromInput } from '../lib/invoiceGenerator';
 
 export type PipelineState = 'idle' | 'processing' | 'completed' | 'error';
 
 export interface PipelineResult {
   invoiceNumber?: string;
+  approvalCode?: string;
   id?: string;
   date?: string;
   client?: string;
@@ -12,30 +14,20 @@ export interface PipelineResult {
   eventDetails?: string;
   guests?: number;
   guestCount?: number;
+  dietary?: string;
+  lineItems?: Array<{ description: string; detail: string; amount: number }>;
   menuType?: string;
   basePrice?: string | number;
+  subtotal?: number;
+  discountPct?: number;
+  discountLabel?: string | null;
   discount?: string | number;
   discountAmount?: string | number;
   total?: string | number;
   status?: string;
   _source?: 'webhook' | 'mock';
-  [key: string]: any;
+  [key: string]: unknown;
 }
-
-const MOCK_RESULT: PipelineResult = {
-  invoiceNumber: 'INV-2024-0147',
-  date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-  client: 'Charity Event Coordinator',
-  event: 'Charity Gala Dinner',
-  guests: 100,
-  menuType: 'Gluten-Free Premium',
-  basePrice: 1500.00,
-  discount: '15%',
-  discountAmount: 225.00,
-  total: 1275.00,
-  status: 'APPROVED',
-  _source: 'mock',
-};
 
 export function usePipeline() {
   const [state, setState] = useState<PipelineState>('idle');
@@ -52,7 +44,8 @@ export function usePipeline() {
     setResult(null);
     const startTime = Date.now();
 
-    let data: PipelineResult = MOCK_RESULT;
+    // Dynamic fallback built from the user's actual prompt
+    let data: PipelineResult = generateMockFromInput(input);
 
     try {
       const response = await fetch('https://sreenidhii.app.n8n.cloud/webhook-test/business-pricing', {
@@ -70,15 +63,15 @@ export function usePipeline() {
           const candidate: PipelineResult = Array.isArray(parsed) ? parsed[0] ?? {} : parsed;
           data = { ...candidate, _source: 'webhook' };
         } catch {
-          // Non-JSON body — fall through to mock
-          console.warn('Webhook returned non-JSON; using mock invoice data.');
+          // Non-JSON body — keep prompt-derived mock
+          console.warn('Webhook returned non-JSON; using prompt-derived invoice data.');
         }
       } else {
-        console.warn(`Webhook responded with ${response.status}; using mock invoice data.`);
+        console.warn(`Webhook responded with ${response.status}; using prompt-derived invoice data.`);
       }
     } catch (err) {
-      // Network error or CORS block — fall through to mock silently
-      console.warn('Webhook unreachable (CORS or network); using mock invoice data.', err);
+      // Network error or CORS block — keep prompt-derived mock silently
+      console.warn('Webhook unreachable (CORS or network); using prompt-derived invoice data.', err);
     }
 
     // Ensure animations have time to play out (min 3 s from click)

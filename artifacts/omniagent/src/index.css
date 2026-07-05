@@ -300,6 +300,48 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
+/* ─── Print / PDF styles ────────────────────────────────────────────────────── */
+@media print {
+  /* Hide everything on the page */
+  body > * { display: none !important; }
+
+  /* Show only the invoice card */
+  #invoice-print-area,
+  #invoice-print-area * { display: revert !important; }
+
+  #invoice-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 2cm !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #111 !important;
+  }
+
+  /* Force dark text on white for readability */
+  #invoice-print-area h1  { color: #000 !important; }
+  #invoice-print-area th  { color: #444 !important; }
+  #invoice-print-area td  { color: #222 !important; }
+  #invoice-print-area .text-primary { color: #0070cc !important; }
+  #invoice-print-area .text-green-400 { color: #16a34a !important; }
+  #invoice-print-area .text-zinc-300,
+  #invoice-print-area .text-zinc-200,
+  #invoice-print-area .text-white  { color: #111 !important; }
+  #invoice-print-area .text-zinc-400,
+  #invoice-print-area .text-zinc-500 { color: #555 !important; }
+  #invoice-print-area .border-zinc-700\/50,
+  #invoice-print-area .border-zinc-800 { border-color: #ccc !important; }
+  #invoice-print-area .divide-zinc-800 > tr { border-color: #eee !important; }
+
+  /* Remove glow/neon overlays */
+  #invoice-print-area [style*="mixBlendMode"] { display: none !important; }
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar       { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
